@@ -1,0 +1,15 @@
+{% extends "index.html" %} {% block content %}
+<div class="card border-danger shadow-sm col-md-6 mx-auto">
+  <div class="card-header text-bg-danger fw-bold">Delete Product</div>
+  <div class="card-body">
+    <p>Are you sure you want to delete <strong>{{ p.name }}</strong>?</p>
+    <p class="text-muted">
+      {{ p.category }} · ₹{{ "{:,.2f}".format(p.price) }} · Qty {{ p.quantity }}
+    </p>
+    <form method="POST">
+      <button class="btn btn-danger">Yes, Delete</button>
+      <a class="btn btn-secondary" href="{{ url_for('read') }}">Cancel</a>
+    </form>
+  </div>
+</div>
+{% endblock %}

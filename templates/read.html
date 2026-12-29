@@ -1,0 +1,73 @@
+{% extends "index.html" %}
+{% block content %}
+<div class="d-flex justify-content-between mb-3">
+    <h3>Products <span class="badge text-bg-secondary">{{ total }}</span></h3>
+    <a class="btn btn-primary" href="{{ url_for('create') }}">+ Add Product</a>
+</div>
+
+<form class="row g-2 mb-3">
+    <div class="col-md-4">
+        <input class="form-control" type="search" name="q" value="{{ filters.q }}" placeholder="Search name or description">
+    </div>
+    <div class="col-md-3">
+        <select class="form-select" name="category">
+            <option value="">All categories</option>
+            {% for c in categories %}
+            <option {{ "selected" if filters.category == c }}>{{ c }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-3">
+        <select class="form-select" name="stock">
+            <option value="">All stock levels</option>
+            {% for value, label in [("in", "In stock"), ("low", "Low stock"), ("out", "Out of stock")] %}
+            <option value="{{ value }}" {{ "selected" if filters.stock == value }}>{{ label }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-2 d-flex gap-2">
+        <button class="btn btn-dark flex-fill">Filter</button>
+        <a class="btn btn-outline-secondary flex-fill" href="{{ url_for('read') }}">Reset</a>
+    </div>
+</form>
+
+<div class="card shadow-sm table-responsive">
+    <table class="table table-hover align-middle mb-0">
+        <thead class="table-dark">
+            <tr><th>Name</th><th>Category</th><th>Price</th><th>Qty</th><th>Description</th><th>Actions</th></tr>
+        </thead>
+        <tbody>
+            {% for p in products %}
+            <tr>
+                <td class="fw-semibold">{{ p.name }}</td>
+                <td>{{ p.category }}</td>
+                <td>₹{{ "{:,.2f}".format(p.price) }}</td>
+                <td>{{ p.quantity }}</td>
+                <td>{{ p.description }}</td>
+                <td class="text-nowrap">
+                    <a class="btn btn-sm btn-outline-primary" href="{{ url_for('update', id=p.id) }}">Edit</a>
+                    <a class="btn btn-sm btn-outline-danger" href="{{ url_for('delete', id=p.id) }}">Delete</a>
+                </td>
+            </tr>
+            {% else %}
+            
+            <tr><td colspan="6" class="text-center text-muted py-4">No products found.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<ul class="pagination justify-content-center mt-3">
+    <li class="page-item {{ 'disabled' if page == 1 }}">
+        <a class="page-link" href="{{ url_for('read', page=page - 1, **filters) }}">Previous</a>
+    </li>
+    {% for n in range(1, pages + 1) %}
+    <li class="page-item {{ 'active' if n == page }}">
+        <a class="page-link" href="{{ url_for('read', page=n, **filters) }}">{{ n }}</a>
+    </li>
+    {% endfor %}
+    <li class="page-item {{ 'disabled' if page == pages }}">
+        <a class="page-link" href="{{ url_for('read', page=page + 1, **filters) }}">Next</a>
+    </li>
+</ul>
+{% endblock %}

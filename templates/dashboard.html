@@ -1,0 +1,64 @@
+{% extends "index.html" %} {% block content %}
+<h3 class="mb-3">Analytics Dashboard</h3>
+
+<div class="row g-3 mb-4">
+  {% for label, value, color in [ ("Products", stats.products, "primary"),
+  ("Units in Stock", stats.units, "success"), ("Inventory Value",
+  "₹{:,.2f}".format(stats.value), "dark"), ("Low / Out of Stock", low|length,
+  "danger")] %}
+  <div class="col-sm-6 col-lg-3">
+    <div class="card text-bg-{{ color }} shadow-sm h-100">
+      <div class="card-body">
+        <small>{{ label }}</small>
+        <h3 class="mb-0">{{ value }}</h3>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="card shadow-sm">
+      <div class="card-header fw-bold">Value by Category</div>
+      <div class="card-body">
+        {% for c in categories %} {% set share = (c.value / stats.value * 100)
+        if stats.value else 0 %}
+        <div class="d-flex justify-content-between small">
+          <span
+            >{{ c.category }} ({{ c['items'] }} products, {{ c.units }}
+            units)</span
+          >
+          <span>₹{{ "{:,.0f}".format(c.value) }} · {{ share|round(1) }}%</span>
+        </div>
+        <div class="progress mb-3">
+          <div class="progress-bar" style="width: {{ share }}%"></div>
+        </div>
+        {% else %}
+        <p class="text-muted mb-0">No data yet.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card shadow-sm">
+      <div class="card-header fw-bold">Restock Alerts</div>
+      <ul class="list-group list-group-flush">
+        {% for p in low %}
+        <li class="list-group-item d-flex justify-content-between">
+          {{ p.name }}
+          <span
+            class="badge text-bg-{{ 'danger' if p.quantity == 0 else 'warning' }}"
+            >{{ p.quantity }}</span
+          >
+        </li>
+        {% else %}
+        <li class="list-group-item text-muted">
+          All products are well stocked.
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}
